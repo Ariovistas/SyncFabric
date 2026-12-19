@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 354" width="760" height="354" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13">
+<rect width="760" height="354" rx="10" fill="#ffffff"/>
+<text x="20" y="28" font-size="15" font-weight="600" fill="#1f2328">Core CRDT vs Yjs, 10000 random-position inserts</text>
+<rect x="550" y="16" width="12" height="12" rx="2" fill="#2f6feb"/><text x="568" y="27" fill="#1f2328">SyncFabric</text>
+<rect x="655" y="16" width="12" height="12" rx="2" fill="#bf8700"/><text x="673" y="27" fill="#1f2328">Yjs</text>
+<text x="20" y="70" fill="#1f2328">Local typing, 10000 chars (ms)</text>
+<rect x="300" y="54" width="328.0" height="14" rx="3" fill="#2f6feb"/>
+<text x="634" y="65" fill="#57606a">522.03</text>
+<rect x="300" y="71" width="88.2" height="14" rx="3" fill="#bf8700"/>
+<text x="394.20305346436027" y="82" fill="#57606a">140.38</text>
+<text x="20" y="116" fill="#1f2328">Remote apply, 10000 events (ms)</text>
+<rect x="300" y="100" width="83.5" height="14" rx="3" fill="#2f6feb"/>
+<text x="389.47855750487327" y="111" fill="#57606a">20.89</text>
+<rect x="300" y="117" width="328.0" height="14" rx="3" fill="#bf8700"/>
+<text x="634" y="128" fill="#57606a">82.08</text>
+<text x="20" y="162" fill="#1f2328">Snapshot encode (ms)</text>
+<rect x="300" y="146" width="328.0" height="14" rx="3" fill="#2f6feb"/>
+<text x="634" y="157" fill="#57606a">18.8</text>
+<rect x="300" y="163" width="179.4" height="14" rx="3" fill="#bf8700"/>
+<text x="485.3531914893617" y="174" fill="#57606a">10.28</text>
+<text x="20" y="208" fill="#1f2328">Snapshot decode + verify (ms)</text>
+<rect x="300" y="192" width="328.0" height="14" rx="3" fill="#2f6feb"/>
+<text x="634" y="203" fill="#57606a">138.36</text>
+<rect x="300" y="209" width="41.3" height="14" rx="3" fill="#bf8700"/>
+<text x="347.3200346921075" y="220" fill="#57606a">17.43</text>
+<text x="20" y="254" fill="#1f2328">Snapshot size (KiB)</text>
+<rect x="300" y="238" width="328.0" height="14" rx="3" fill="#2f6feb"/>
+<text x="634" y="249" fill="#57606a">1467</text>
+<rect x="300" y="255" width="36.8" height="14" rx="3" fill="#bf8700"/>
+<text x="342.7887661895024" y="266" fill="#57606a">164.54</text>
+<text x="20" y="300" fill="#1f2328">Message size per edit (bytes)</text>
+<rect x="300" y="284" width="328.0" height="14" rx="3" fill="#2f6feb"/>
+<text x="634" y="295" fill="#57606a">272</text>
+<rect x="300" y="301" width="32.6" height="14" rx="3" fill="#bf8700"/>
+<text x="338.55882352941177" y="312" fill="#57606a">27</text>
+<text x="20" y="344" font-size="11" fill="#57606a">Shorter is better. Same edits, same machine, one run of npm run bench.</text>
+</svg>

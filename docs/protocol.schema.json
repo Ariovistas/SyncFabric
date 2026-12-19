@@ -1,0 +1,631 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Ariovistas/SyncFabric/docs/protocol.schema.json",
+  "title": "SyncFabric WebSocket protocol syncfabric.v1",
+  "description": "Every frame is one canonical JSON object. Clients send ClientMessage, servers send ServerMessage.",
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "posint": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "nonneg": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "errorCode": {
+      "enum": [
+        "AUTH_REQUIRED",
+        "FORBIDDEN",
+        "GEN_CHANGED",
+        "LEASE_EXPIRED",
+        "ACTOR_CONFLICT",
+        "INVALID_OP",
+        "DEPENDENCY_GAP",
+        "LIMIT_REACHED",
+        "BUSY",
+        "COMMIT_UNKNOWN",
+        "RESYNC_REQUIRED"
+      ]
+    },
+    "atom": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/uuid"
+        },
+        {
+          "$ref": "#/$defs/posint"
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        }
+      ],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "scalar": {
+      "type": [
+        "string",
+        "integer",
+        "boolean",
+        "null"
+      ]
+    },
+    "op": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "after",
+            "text"
+          ],
+          "properties": {
+            "kind": {
+              "const": "insert"
+            },
+            "after": {
+              "oneOf": [
+                {
+                  "const": "ROOT"
+                },
+                {
+                  "$ref": "#/$defs/atom"
+                }
+              ]
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "ids"
+          ],
+          "properties": {
+            "kind": {
+              "const": "delete"
+            },
+            "ids": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 256,
+              "items": {
+                "$ref": "#/$defs/atom"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "key",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "const": "mapSet"
+            },
+            "key": {
+              "type": "string",
+              "minLength": 1
+            },
+            "value": {
+              "$ref": "#/$defs/scalar"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "key"
+          ],
+          "properties": {
+            "kind": {
+              "const": "mapDelete"
+            },
+            "key": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    },
+    "envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "doc",
+        "gen",
+        "actor",
+        "n",
+        "deps",
+        "clock",
+        "op"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "doc": {
+          "$ref": "#/$defs/uuid"
+        },
+        "gen": {
+          "$ref": "#/$defs/posint"
+        },
+        "actor": {
+          "$ref": "#/$defs/uuid"
+        },
+        "n": {
+          "$ref": "#/$defs/posint"
+        },
+        "deps": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/uuid"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/posint"
+          },
+          "maxProperties": 32
+        },
+        "clock": {
+          "$ref": "#/$defs/posint"
+        },
+        "op": {
+          "$ref": "#/$defs/op"
+        }
+      }
+    },
+    "presenceView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "session",
+        "user",
+        "name",
+        "role",
+        "anchor",
+        "status",
+        "expiresIn"
+      ],
+      "properties": {
+        "session": {
+          "type": "string"
+        },
+        "user": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "owner",
+            "editor",
+            "viewer"
+          ]
+        },
+        "anchor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(ROOT|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[1-9][0-9]{0,8}:[0-9]{1,4})$"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "idle",
+            "away"
+          ]
+        },
+        "expiresIn": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "ClientMessage": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "ticket",
+            "gen",
+            "cursor"
+          ],
+          "properties": {
+            "type": {
+              "const": "HELLO"
+            },
+            "ticket": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "gen": {
+              "$ref": "#/$defs/posint"
+            },
+            "cursor": {
+              "$ref": "#/$defs/nonneg"
+            },
+            "snapshot": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "env"
+          ],
+          "properties": {
+            "type": {
+              "const": "SUBMIT"
+            },
+            "env": {
+              "$ref": "#/$defs/envelope"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "anchor",
+            "status"
+          ],
+          "properties": {
+            "type": {
+              "const": "PRESENCE"
+            },
+            "anchor": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^(ROOT|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[1-9][0-9]{0,8}:[0-9]{1,4})$"
+            },
+            "status": {
+              "enum": [
+                "active",
+                "idle",
+                "away"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "PING"
+            },
+            "t": {
+              "type": "integer"
+            }
+          }
+        }
+      ]
+    },
+    "ServerMessage": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "gen",
+            "seq",
+            "digest",
+            "sha256",
+            "bytes",
+            "chunks"
+          ],
+          "properties": {
+            "type": {
+              "const": "SNAPSHOT_BEGIN"
+            },
+            "gen": {
+              "$ref": "#/$defs/posint"
+            },
+            "seq": {
+              "$ref": "#/$defs/posint"
+            },
+            "digest": {
+              "$ref": "#/$defs/hex64"
+            },
+            "sha256": {
+              "$ref": "#/$defs/hex64"
+            },
+            "bytes": {
+              "$ref": "#/$defs/posint"
+            },
+            "chunks": {
+              "$ref": "#/$defs/posint"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "i",
+            "data"
+          ],
+          "properties": {
+            "type": {
+              "const": "SNAPSHOT_CHUNK"
+            },
+            "i": {
+              "$ref": "#/$defs/nonneg"
+            },
+            "data": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "seq"
+          ],
+          "properties": {
+            "type": {
+              "const": "SNAPSHOT_END"
+            },
+            "seq": {
+              "$ref": "#/$defs/posint"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "from",
+            "to",
+            "events"
+          ],
+          "properties": {
+            "type": {
+              "const": "EVENTS"
+            },
+            "from": {
+              "$ref": "#/$defs/nonneg"
+            },
+            "to": {
+              "$ref": "#/$defs/nonneg"
+            },
+            "events": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "seq",
+                  "env"
+                ],
+                "properties": {
+                  "seq": {
+                    "$ref": "#/$defs/posint"
+                  },
+                  "env": {
+                    "$ref": "#/$defs/envelope"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "gen",
+            "head",
+            "role",
+            "session"
+          ],
+          "properties": {
+            "type": {
+              "const": "READY"
+            },
+            "gen": {
+              "$ref": "#/$defs/posint"
+            },
+            "head": {
+              "$ref": "#/$defs/nonneg"
+            },
+            "role": {
+              "enum": [
+                "owner",
+                "editor",
+                "viewer"
+              ]
+            },
+            "session": {
+              "type": "string"
+            },
+            "replica": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "actor",
+            "n",
+            "hash",
+            "seq",
+            "head"
+          ],
+          "properties": {
+            "type": {
+              "const": "ACK"
+            },
+            "actor": {
+              "$ref": "#/$defs/uuid"
+            },
+            "n": {
+              "$ref": "#/$defs/posint"
+            },
+            "hash": {
+              "$ref": "#/$defs/hex64"
+            },
+            "seq": {
+              "$ref": "#/$defs/posint"
+            },
+            "head": {
+              "$ref": "#/$defs/posint"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "retryable",
+            "message"
+          ],
+          "properties": {
+            "type": {
+              "const": "NACK"
+            },
+            "actor": {
+              "$ref": "#/$defs/uuid"
+            },
+            "n": {
+              "$ref": "#/$defs/posint"
+            },
+            "code": {
+              "$ref": "#/$defs/errorCode"
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "sessions"
+          ],
+          "properties": {
+            "type": {
+              "const": "PRESENCE_STATE"
+            },
+            "sessions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/presenceView"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "gen",
+            "head"
+          ],
+          "properties": {
+            "type": {
+              "const": "GEN_CHANGED"
+            },
+            "gen": {
+              "$ref": "#/$defs/posint"
+            },
+            "head": {
+              "$ref": "#/$defs/nonneg"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "code",
+            "message"
+          ],
+          "properties": {
+            "type": {
+              "const": "ERROR"
+            },
+            "code": {
+              "$ref": "#/$defs/errorCode"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "PONG"
+            },
+            "t": {
+              "type": "integer"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

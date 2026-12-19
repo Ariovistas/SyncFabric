@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" width="720" height="260" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="12">
+<rect width="720" height="260" rx="10" fill="#ffffff"/>
+<text x="20" y="28" font-size="15" font-weight="600" fill="#1f2328">Keystroke to other client, one replica</text>
+<rect x="51.0" y="220.0" width="19.7" height="0.0" rx="2" fill="#2f6feb"/>
+<rect x="72.7" y="220.0" width="19.7" height="0.0" rx="2" fill="#2f6feb"/>
+<rect x="94.3" y="220.0" width="19.7" height="0.0" rx="2" fill="#2f6feb"/>
+<rect x="116.0" y="220.0" width="19.7" height="0.0" rx="2" fill="#2f6feb"/>
+<rect x="137.7" y="220.0" width="19.7" height="0.0" rx="2" fill="#2f6feb"/>
+<rect x="159.3" y="220.0" width="19.7" height="0.0" rx="2" fill="#2f6feb"/>
+<rect x="181.0" y="220.0" width="19.7" height="0.0" rx="2" fill="#2f6feb"/>
+<rect x="202.7" y="220.0" width="19.7" height="0.0" rx="2" fill="#2f6feb"/>
+<rect x="224.3" y="210.9" width="19.7" height="9.1" rx="2" fill="#2f6feb"/>
+<rect x="246.0" y="74.3" width="19.7" height="145.7" rx="2" fill="#2f6feb"/>
+<rect x="267.7" y="44.0" width="19.7" height="176.0" rx="2" fill="#2f6feb"/>
+<rect x="289.3" y="147.2" width="19.7" height="72.8" rx="2" fill="#2f6feb"/>
+<rect x="311.0" y="104.7" width="19.7" height="115.3" rx="2" fill="#2f6feb"/>
+<rect x="332.7" y="101.7" width="19.7" height="118.3" rx="2" fill="#2f6feb"/>
+<rect x="354.3" y="129.0" width="19.7" height="91.0" rx="2" fill="#2f6feb"/>
+<rect x="376.0" y="162.3" width="19.7" height="57.7" rx="2" fill="#2f6feb"/>
+<rect x="397.7" y="174.5" width="19.7" height="45.5" rx="2" fill="#2f6feb"/>
+<rect x="419.3" y="195.7" width="19.7" height="24.3" rx="2" fill="#2f6feb"/>
+<rect x="441.0" y="207.9" width="19.7" height="12.1" rx="2" fill="#2f6feb"/>
+<rect x="462.7" y="201.8" width="19.7" height="18.2" rx="2" fill="#2f6feb"/>
+<rect x="484.3" y="217.0" width="19.7" height="3.0" rx="2" fill="#2f6feb"/>
+<rect x="506.0" y="220.0" width="19.7" height="0.0" rx="2" fill="#2f6feb"/>
+<rect x="527.7" y="210.9" width="19.7" height="9.1" rx="2" fill="#2f6feb"/>
+<rect x="549.3" y="217.0" width="19.7" height="3.0" rx="2" fill="#2f6feb"/>
+<rect x="571.0" y="217.0" width="19.7" height="3.0" rx="2" fill="#2f6feb"/>
+<rect x="592.7" y="220.0" width="19.7" height="0.0" rx="2" fill="#2f6feb"/>
+<rect x="614.3" y="220.0" width="19.7" height="0.0" rx="2" fill="#2f6feb"/>
+<rect x="636.0" y="217.0" width="19.7" height="3.0" rx="2" fill="#2f6feb"/>
+<rect x="657.7" y="220.0" width="19.7" height="0.0" rx="2" fill="#2f6feb"/>
+<rect x="679.3" y="217.0" width="19.7" height="3.0" rx="2" fill="#2f6feb"/>
+<line x1="319.7" x2="319.7" y1="44" y2="220" stroke="#cf222e" stroke-dasharray="4 3"/>
+<text x="323.7" y="56" fill="#cf222e">p50 11.62 ms</text>
+<line x1="460.6" x2="460.6" y1="44" y2="220" stroke="#cf222e" stroke-dasharray="4 3"/>
+<text x="464.6" y="70" fill="#cf222e">p95 17.69 ms</text>
+<line x1="577.7" x2="577.7" y1="44" y2="220" stroke="#cf222e" stroke-dasharray="4 3"/>
+<text x="581.7" y="84" fill="#cf222e">p99 22.73 ms</text>
+<line x1="50" x2="700" y1="220" y2="220" stroke="#d0d7de"/>
+<text x="50.0" y="236" text-anchor="middle" fill="#57606a">0 ms</text>
+<text x="212.5" y="236" text-anchor="middle" fill="#57606a">7 ms</text>
+<text x="375.0" y="236" text-anchor="middle" fill="#57606a">14 ms</text>
+<text x="537.5" y="236" text-anchor="middle" fill="#57606a">21 ms</text>
+<text x="700.0" y="236" text-anchor="middle" fill="#57606a">28 ms</text>
+<text x="20" y="252" font-size="11" fill="#57606a">300 keystrokes, client A to client B through one replica (WebSocket + embedded PGlite).</text>
+</svg>

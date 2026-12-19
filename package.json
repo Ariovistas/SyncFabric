@@ -1,0 +1,70 @@
+{
+  "name": "syncfabric",
+  "version": "0.2.0",
+  "description": "Offline-first sync server and client SDK: edit offline, reconnect, converge with evidence.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.4"
+  },
+  "bin": {
+    "syncfabric": "./bin/syncfabric.mjs"
+  },
+  "exports": {
+    "./sdk": "./src/sdk/index.ts",
+    "./sdk/node": "./src/sdk/node.ts",
+    "./core": "./src/core/index.ts",
+    "./server": "./src/server/app.ts"
+  },
+  "scripts": {
+    "start": "tsx src/cli.ts serve",
+    "demo": "npm run build:web && tsx src/cli.ts serve --demo --memory",
+    "demo:cli": "tsx src/cli.ts demo",
+    "doctor": "tsx src/cli.ts doctor",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test --test-concurrency=1 \"tests/**/*.test.ts\"",
+    "check": "npm run lint && npm run typecheck && npm test && npm run demo:cli",
+    "build:web": "node scripts/build-web.mjs",
+    "dev:web": "node scripts/build-web.mjs --watch",
+    "lint": "eslint .",
+    "bench": "tsx bench/run.ts",
+    "screenshots": "python3 scripts/screenshots.py http://127.0.0.1:8787 docs/screenshots"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "express": "5.3.0",
+    "pg": "8.23.1",
+    "tsx": "4.23.16",
+    "ws": "8.23.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@types/express": "5.0.6",
+    "@types/node": "22.20.8",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/ws": "8.18.2",
+    "ajv": "8.20.0",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "fake-indexeddb": "6.2.9",
+    "globals": "17.15.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0",
+    "yjs": "13.6.33"
+  },
+  "keywords": [
+    "crdt",
+    "offline-first",
+    "sync",
+    "websocket",
+    "postgresql",
+    "collaboration"
+  ]
+}

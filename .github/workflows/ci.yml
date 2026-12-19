@@ -1,0 +1,68 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: syncfabric_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22", "24"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build:web
+      - name: Tests (embedded PGlite and the PostgreSQL service)
+        run: npm test
+        env:
+          SYNCFABRIC_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/syncfabric_test
+      - name: End-to-end scenario
+        run: npm run demo:cli
+      - name: Benchmark smoke run
+        run: npm run bench -- --quick
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t syncfabric:ci .
+      - name: Start the container and wait for readiness
+        run: |
+          docker run -d --name sf -p 127.0.0.1:8787:8787 syncfabric:ci serve --demo --expose-demo --memory
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8787/readyz && exit 0
+            sleep 2
+          done
+          docker logs sf
+          exit 1
+      - name: Console and API respond
+        run: |
+          curl -fsS http://127.0.0.1:8787/ | grep -q "SyncFabric console"
+          curl -fsS http://127.0.0.1:8787/demo/config | grep -q docId
+      - if: always()
+        run: docker rm -f sf || true

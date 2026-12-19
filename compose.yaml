@@ -1,0 +1,65 @@
+# SyncFabric with Docker Compose. Development credentials only; every token below is a fake test value.
+#
+#   docker compose up --build                     # one replica + web console at http://localhost:8787
+#   docker compose --profile cluster up --build   # PostgreSQL + migration + two replicas sharing it
+#
+# The demo service hands its test tokens to the browser, so its port is published on 127.0.0.1 only.
+services:
+  demo:
+    build: .
+    image: syncfabric:local
+    command: ["serve", "--demo", "--expose-demo", "--memory"]
+    ports:
+      - "127.0.0.1:8787:8787"
+
+  postgres:
+    profiles: ["cluster"]
+    image: postgres:16
+    environment:
+      POSTGRES_USER: syncfabric
+      POSTGRES_PASSWORD: dev-only-not-a-secret
+      POSTGRES_DB: syncfabric
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "syncfabric"]
+      interval: 5s
+      retries: 20
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  migrate:
+    profiles: ["cluster"]
+    image: syncfabric:local
+    build: .
+    command: ["migrate"]
+    environment: &db
+      DATABASE_URL: postgres://syncfabric:dev-only-not-a-secret@postgres:5432/syncfabric
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  replica-a: &replica
+    profiles: ["cluster"]
+    image: syncfabric:local
+    build: .
+    command: ["serve", "--production", "--broker", "pg-notify", "--name", "replica-a"]
+    environment:
+      <<: *db
+      SYNCFABRIC_USERS: "ada:Ada Lovelace:test-token-ada-0000000000,grace:Grace Hopper:test-token-grace-000000000"
+      SYNCFABRIC_OPERATORS: ada
+      SYNCFABRIC_ORIGINS: "http://localhost:8801,http://localhost:8802"
+    ports:
+      - "127.0.0.1:8801:8787"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  replica-b:
+    <<: *replica
+    command: ["serve", "--production", "--broker", "pg-notify", "--name", "replica-b"]
+    ports:
+      - "127.0.0.1:8802:8787"
+
+volumes:
+  pgdata:
